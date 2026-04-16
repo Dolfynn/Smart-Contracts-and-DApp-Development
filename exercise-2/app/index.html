@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Tickets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design Tokens ───────────────────────────────────────── */
+    :root {
+      --color-primary: #F59E0B;
+      --color-on-primary: #0F172A;
+      --color-secondary: #FBBF24;
+      --color-accent: #8B5CF6;
+      --color-bg: #0F172A;
+      --color-surface: #1E293B;
+      --color-surface-hover: #273548;
+      --color-fg: #F8FAFC;
+      --color-muted: #94A3B8;
+      --color-border: #334155;
+      --color-destructive: #EF4444;
+      --color-success: #22C55E;
+      --font-heading: 'Orbitron', sans-serif;
+      --font-body: 'Exo 2', sans-serif;
+      --radius: 12px;
+      --transition: 200ms ease;
+    }
+
+    /* ── Reset & Base ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--color-accent); color: #fff; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+    /* ── Header ──────────────────────────────────────────────── */
+    header {
+      background: var(--color-surface);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--color-border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 0.04em;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    /* ── Mode Toggle ─────────────────────────────────────────── */
+    .mode-toggle { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--color-border); }
+    .mode-toggle button {
+      padding: 8px 20px;
+      border: none;
+      background: var(--color-bg);
+      color: var(--color-muted);
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+    .mode-toggle button.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: var(--color-on-primary);
+    }
+
+    /* ── Nav ──────────────────────────────────────────────────── */
+    nav a {
+      color: var(--color-muted);
+      text-decoration: none;
+      margin-left: 16px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: color var(--transition);
+      padding: 4px 0;
+    }
+    nav a:hover { color: var(--color-fg); }
+    nav a.active { color: var(--color-primary); border-bottom: 2px solid var(--color-primary); }
+
+    #walletInfo { font-size: 0.85rem; color: var(--color-muted); font-weight: 500; }
+    #connectBtn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: var(--color-on-primary);
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    #connectBtn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3); }
+    #connectBtn:active { transform: translateY(0); }
+
+    /* ── Container ───────────────────────────────────────────── */
+    .container { max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+
+    /* ── Section Title ───────────────────────────────────────── */
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────── */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    .card:hover {
+      border-color: rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.06);
+      transform: translateY(-1px);
+    }
+    .card h3 {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+    }
+    .info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+    .info span:first-child { color: var(--color-muted); }
+    .info span:last-child { font-weight: 600; }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #fff;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-top: 8px;
+      margin-right: 6px;
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-buy { background: linear-gradient(135deg, var(--color-accent), #7C3AED); }
+    .btn-buy:hover { box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35); }
+    .btn-transfer { background: #3B82F6; }
+    .btn-transfer:hover { box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3); }
+    .btn-resale { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn-resale:hover { box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3); }
+    .btn-cancel { background: var(--color-destructive); }
+    .btn-cancel:hover { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3); }
+    .btn-admin { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn-admin:hover { box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25); }
+    .sold-out { color: var(--color-destructive); font-weight: 700; }
+
+    /* ── Actions / Forms ─────────────────────────────────────── */
+    .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .actions input, .actions select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      transition: border-color var(--transition);
+    }
+    .actions input:focus, .actions select:focus { border-color: var(--color-primary); }
+    .admin-form { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .admin-form input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      transition: border-color var(--transition);
+    }
+    .admin-form input:focus { border-color: var(--color-primary); }
+
+    /* ── Auth Bar ─────────────────────────────────────────────── */
+    .auth-bar {
+      background: var(--color-surface);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 28px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      border: 1px solid var(--color-border);
+    }
+    .auth-bar label { font-weight: 500; color: var(--color-muted); font-size: 0.9rem; }
+    .auth-bar select {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: var(--font-body);
+    }
+    #web2UserInfo { color: var(--color-primary); font-weight: 600; font-size: 0.9rem; }
+
+    /* ── Pages ────────────────────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; }
+    .resale-card { display: flex; justify-content: space-between; align-items: center; }
+    .resale-card .left { flex: 1; }
+
+    /* ── Toast ────────────────────────────────────────────────── */
+    #txStatus {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 16px 28px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+      z-index: 100;
+      max-width: 420px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      animation: slideIn 250ms ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    #txStatus.success { display: block; background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+    #txStatus.error   { display: block; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    #txStatus.pending  { display: block; background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      header { padding: 14px 16px; }
+      header h1 { font-size: 1.05rem; }
+      .container { padding: 20px 16px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .admin-form { flex-direction: column; align-items: stretch; }
+      .admin-form input { width: 100%; }
+      .resale-card { flex-direction: column; align-items: stretch; gap: 12px; }
+    }
+
+    /* ── Reduced Motion ──────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="appTitle">Event Tickets</h1>
+    <div class="header-right">
+      <div class="mode-toggle">
+        <button id="modeWeb2" class="active" onclick="switchMode('web2')">WEB2</button>
+        <button id="modeWeb3" onclick="switchMode('web3')">WEB3</button>
+      </div>
+      <nav>
+        <a class="active" onclick="showPage('events')">Events</a>
+        <a onclick="showPage('mytickets')">My Tickets</a>
+        <a onclick="showPage('marketplace')">Marketplace</a>
+      </nav>
+      <span id="walletInfo"></span>
+      <button id="connectBtn" onclick="connect()">Connect</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="web2AuthBar" class="auth-bar">
+      <label>Login as:</label>
+      <select id="userSelect"></select>
+      <button class="btn btn-buy" onclick="web2Login()">Login</button>
+      <span id="web2UserInfo"></span>
+    </div>
+
+    <div id="page-events" class="page active">
+      <h2 class="section-title">Available Events</h2>
+      <div id="eventsList"><p style="color:var(--color-muted);">Connect to load events.</p></div>
+
+      <div id="adminPanel" style="display:none; margin-top: 32px;">
+        <h2 class="section-title">Create New Event (Admin)</h2>
+        <div class="card">
+          <div class="admin-form">
+            <input type="text" id="newEventName" placeholder="Event name" />
+            <input type="text" id="newEventPrice" placeholder="Price" />
+            <input type="number" id="newEventMax" min="1" placeholder="Max tickets" />
+            <button class="btn btn-admin" onclick="createEvent()">Create Event</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-mytickets" class="page">
+      <h2 class="section-title">My Tickets</h2>
+      <div id="myTicketsList"><p style="color:var(--color-muted);">Connect to load tickets.</p></div>
+    </div>
+
+    <div id="page-marketplace" class="page">
+      <h2 class="section-title">Resale Marketplace</h2>
+      <div id="marketplaceList"><p style="color:var(--color-muted);">Connect to load marketplace.</p></div>
+    </div>
+  </div>
+
+  <div id="txStatus"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+  <script>
+    let mode = "web2";
+    let connected = false;
+    let currentPage = "events";
+
+    const API_BASE = "http://localhost:5000";
+    let web2UserId = null, web2UserName = null, web2IsAdmin = false, web2Users = [];
+
+    const CONTRACT_ABI = [
+      "function admin() view returns (address)",
+      "function eventCount() view returns (uint256)",
+      "function ticketCount() view returns (uint256)",
+      "function getEvent(uint256 eventId) view returns (string name, uint256 price, uint256 maxTickets, uint256 ticketsSold, bool active)",
+      "function tickets(uint256) view returns (uint256 eventId, address owner, bool forSale, uint256 resalePrice)",
+      "function getTicketsByOwner(address) view returns (uint256[])",
+      "function buyTicket(uint256 eventId) payable",
+      "function transferTicket(uint256 ticketId, address to)",
+      "function listForResale(uint256 ticketId, uint256 price)",
+      "function cancelResale(uint256 ticketId)",
+      "function buyResaleTicket(uint256 ticketId) payable",
+      "function createEvent(string name, uint256 price, uint256 maxTickets)",
+      "function deactivateEvent(uint256 eventId)",
+      "event TicketPurchased(uint256 indexed ticketId, uint256 indexed eventId, address indexed buyer)",
+      "event TicketTransferred(uint256 indexed ticketId, address indexed from, address indexed to)",
+      "event TicketResold(uint256 indexed ticketId, address indexed seller, address indexed buyer, uint256 price)"
+    ];
+    let CONTRACT_ADDRESS = localStorage.getItem("et_contract_address") || "";
+    let provider, signer, contract, web3Account, web3IsAdmin = false;
+
+    function switchMode(newMode) {
+      mode = newMode;
+      connected = false;
+      document.getElementById("modeWeb2").classList.toggle("active", mode === "web2");
+      document.getElementById("modeWeb3").classList.toggle("active", mode === "web3");
+      document.getElementById("appTitle").textContent = mode === "web2" ? "Event Tickets (Web2)" : "Event Tickets (Web3)";
+      document.getElementById("web2AuthBar").style.display = mode === "web2" ? "flex" : "none";
+      document.getElementById("connectBtn").textContent = mode === "web2" ? "Login" : "Connect Wallet";
+      document.getElementById("walletInfo").textContent = "";
+      document.getElementById("web2UserInfo").textContent = "";
+      document.getElementById("adminPanel").style.display = "none";
+      document.getElementById("eventsList").innerHTML = '<p style="color:var(--color-muted);">Connect to load events.</p>';
+      document.getElementById("myTicketsList").innerHTML = '<p style="color:var(--color-muted);">Connect to load tickets.</p>';
+      document.getElementById("marketplaceList").innerHTML = '<p style="color:var(--color-muted);">Connect to load marketplace.</p>';
+      if (mode === "web2") loadWeb2Users();
+    }
+
+    async function connect() { if (mode === "web2") web2Login(); else await web3Connect(); }
+
+    async function loadWeb2Users() {
+      try {
+        const res = await fetch(`${API_BASE}/api/users`);
+        web2Users = await res.json();
+        const sel = document.getElementById("userSelect");
+        sel.innerHTML = "";
+        for (const u of web2Users) {
+          const opt = document.createElement("option");
+          opt.value = u.id;
+          opt.textContent = u.username + (u.is_admin ? " (admin)" : "");
+          sel.appendChild(opt);
+        }
+      } catch (err) { showTx("error", "Cannot reach web2 server. Is Flask running on port 5000?"); }
+    }
+
+    function web2Login() {
+      const sel = document.getElementById("userSelect");
+      web2UserId = parseInt(sel.value);
+      const user = web2Users.find(u => u.id === web2UserId);
+      if (!user) return;
+      web2UserName = user.username;
+      web2IsAdmin = !!user.is_admin;
+      connected = true;
+      document.getElementById("web2UserInfo").textContent = `Logged in as: ${web2UserName}`;
+      document.getElementById("connectBtn").textContent = "Switch User";
+      document.getElementById("adminPanel").style.display = web2IsAdmin ? "block" : "none";
+      loadPage();
+    }
+
+    async function web2Fetch(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, { headers: { "Content-Type": "application/json" }, ...options });
+      return res.json();
+    }
+
+    async function web3Connect() {
+      if (!window.ethereum) { alert("Install MetaMask to use Web3 mode."); return; }
+      try {
+        provider = new ethers.BrowserProvider(window.ethereum);
+        const accounts = await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        web3Account = accounts[0];
+        document.getElementById("walletInfo").textContent = web3Account.slice(0, 6) + "..." + web3Account.slice(-4);
+        document.getElementById("connectBtn").textContent = "Connected";
+        if (!CONTRACT_ADDRESS) {
+          CONTRACT_ADDRESS = prompt("Enter deployed EventTicket contract address:");
+          if (CONTRACT_ADDRESS) localStorage.setItem("et_contract_address", CONTRACT_ADDRESS);
+        }
+        if (!CONTRACT_ADDRESS) return;
+        contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+        const adminAddr = await contract.admin();
+        web3IsAdmin = adminAddr.toLowerCase() === web3Account.toLowerCase();
+        connected = true;
+        document.getElementById("adminPanel").style.display = web3IsAdmin ? "block" : "none";
+        loadPage();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    function showPage(name) {
+      currentPage = name;
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
+      if (event && event.target) event.target.classList.add("active");
+      if (connected) loadPage();
+    }
+
+    function loadPage() {
+      if (currentPage === "events") loadEvents();
+      else if (currentPage === "mytickets") loadMyTickets();
+      else if (currentPage === "marketplace") loadMarketplace();
+    }
+
+    async function loadEvents() {
+      const el = document.getElementById("eventsList"); el.innerHTML = "";
+      if (mode === "web2") {
+        try {
+          const events = await web2Fetch("/api/events");
+          for (const evt of events) {
+            const soldOut = evt.tickets_sold >= evt.max_tickets;
+            const card = document.createElement("div"); card.className = "card";
+            card.innerHTML = `<h3>${evt.name}</h3>
+              <div class="info"><span>Price</span><span>$${evt.price.toFixed(2)}</span></div>
+              <div class="info"><span>Tickets</span><span class="${soldOut ? 'sold-out' : ''}">${evt.tickets_sold} / ${evt.max_tickets} sold${soldOut ? ' — SOLD OUT' : ''}</span></div>
+              <div class="info"><span>Status</span><span>${evt.active ? 'Active' : 'Inactive'}</span></div>
+              ${evt.active && !soldOut ? `<button class="btn btn-buy" onclick="buyTicket(${evt.id})">Buy Ticket</button>` : ''}`;
+            el.appendChild(card);
+          }
+        } catch (err) { showTx("error", "Failed to load events"); }
+      } else {
+        const count = Number(await contract.eventCount());
+        for (let i = 1; i <= count; i++) {
+          const [name, price, max, sold, active] = await contract.getEvent(i);
+          const soldNum = Number(sold), maxNum = Number(max), soldOut = soldNum >= maxNum;
+          const card = document.createElement("div"); card.className = "card";
+          card.innerHTML = `<h3>${name}</h3>
+            <div class="info"><span>Price</span><span>${ethers.formatEther(price)} ETH</span></div>
+            <div class="info"><span>Tickets</span><span class="${soldOut ? 'sold-out' : ''}">${soldNum} / ${maxNum} sold${soldOut ? ' — SOLD OUT' : ''}</span></div>
+            <div class="info"><span>Status</span><span>${active ? 'Active' : 'Inactive'}</span></div>
+            ${active && !soldOut ? `<button class="btn btn-buy" onclick="buyTicket(${i}, '${price}')">Buy Ticket</button>` : ''}`;
+          el.appendChild(card);
+        }
+      }
+    }
+
+    async function loadMyTickets() {
+      const el = document.getElementById("myTicketsList"); el.innerHTML = "";
+      if (mode === "web2") {
+        const tickets = await web2Fetch(`/api/tickets/by-owner/${web2UserId}`);
+        if (tickets.length === 0) { el.innerHTML = '<p style="color:var(--color-muted);">You don\'t own any tickets yet.</p>'; return; }
+        const users = web2Users.filter(u => u.id !== web2UserId);
+        for (const t of tickets) {
+          const userOptions = users.map(u => `<option value="${u.id}">${u.username}</option>`).join("");
+          const card = document.createElement("div"); card.className = "card";
+          card.innerHTML = `<h3>Ticket #${t.id} — ${t.event_name}</h3>
+            <div class="info"><span>Status</span><span>${t.for_sale ? 'Listed for resale at $' + t.resale_price.toFixed(2) : 'Owned'}</span></div>
+            <div class="actions">${!t.for_sale ? `
+              <select id="transfer-to-${t.id}">${userOptions}</select>
+              <button class="btn btn-transfer" onclick="transferTicket(${t.id})">Transfer</button>
+              <input type="number" id="resale-price-${t.id}" step="0.01" min="0.01" placeholder="Price ($)" style="width:100px;" />
+              <button class="btn btn-resale" onclick="listResale(${t.id})">List for Resale</button>
+            ` : `<button class="btn btn-cancel" onclick="cancelResale(${t.id})">Cancel Resale</button>`}</div>`;
+          el.appendChild(card);
+        }
+      } else {
+        const ids = await contract.getTicketsByOwner(web3Account);
+        if (ids.length === 0) { el.innerHTML = '<p style="color:var(--color-muted);">You don\'t own any tickets yet.</p>'; return; }
+        for (const id of ids) {
+          const t = await contract.tickets(id);
+          const [evtName] = await contract.getEvent(t.eventId);
+          const card = document.createElement("div"); card.className = "card";
+          card.innerHTML = `<h3>Ticket #${id} — ${evtName}</h3>
+            <div class="info"><span>Status</span><span>${t.forSale ? 'Listed for ' + ethers.formatEther(t.resalePrice) + ' ETH' : 'Owned'}</span></div>
+            <div class="actions">${!t.forSale ? `
+              <input type="text" id="transfer-to-${id}" placeholder="Address (0x...)" style="width:250px;" />
+              <button class="btn btn-transfer" onclick="transferTicket(${id})">Transfer</button>
+              <input type="text" id="resale-price-${id}" placeholder="Price (ETH)" style="width:100px;" />
+              <button class="btn btn-resale" onclick="listResale(${id})">List for Resale</button>
+            ` : `<button class="btn btn-cancel" onclick="cancelResale(${id})">Cancel Resale</button>`}</div>`;
+          el.appendChild(card);
+        }
+      }
+    }
+
+    async function loadMarketplace() {
+      const el = document.getElementById("marketplaceList"); el.innerHTML = "";
+      if (mode === "web2") {
+        const tickets = await web2Fetch("/api/marketplace");
+        if (tickets.length === 0) { el.innerHTML = '<p style="color:var(--color-muted);">No tickets listed for resale.</p>'; return; }
+        for (const t of tickets) {
+          const isOwner = t.owner_id === web2UserId;
+          const card = document.createElement("div"); card.className = "card resale-card";
+          card.innerHTML = `<div class="left"><h3>Ticket #${t.id} — ${t.event_name}</h3>
+            <div class="info">Seller: ${t.seller} | Price: $${t.resale_price.toFixed(2)}</div></div>
+            ${!isOwner ? `<button class="btn btn-buy" onclick="buyResale(${t.id})">Buy</button>` : ''}`;
+          el.appendChild(card);
+        }
+      } else {
+        const totalTickets = Number(await contract.ticketCount());
+        let found = false;
+        for (let i = 1; i <= totalTickets; i++) {
+          const t = await contract.tickets(i);
+          if (!t.forSale) continue;
+          found = true;
+          const [evtName] = await contract.getEvent(t.eventId);
+          const card = document.createElement("div"); card.className = "card resale-card";
+          card.innerHTML = `<div class="left"><h3>Ticket #${i} — ${evtName}</h3>
+            <div class="info">Seller: ${t.owner.slice(0,6)}...${t.owner.slice(-4)} | Price: ${ethers.formatEther(t.resalePrice)} ETH</div></div>
+            ${t.owner.toLowerCase() !== web3Account.toLowerCase() ? `<button class="btn btn-buy" onclick="buyResale(${i}, '${t.resalePrice}')">Buy</button>` : ''}`;
+          el.appendChild(card);
+        }
+        if (!found) el.innerHTML = '<p style="color:var(--color-muted);">No tickets listed for resale.</p>';
+      }
+    }
+
+    async function buyTicket(id, priceWei) {
+      try {
+        showTx("pending", "Purchasing ticket...");
+        if (mode === "web2") {
+          const res = await web2Fetch("/api/tickets/buy", { method: "POST", body: JSON.stringify({ user_id: web2UserId, event_id: id }) });
+          if (res.error) throw new Error(res.error);
+          showTx("success", res.message);
+        } else { const tx = await contract.buyTicket(id, { value: priceWei }); await tx.wait(); showTx("success", "Ticket purchased!"); }
+        await loadEvents();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function transferTicket(ticketId) {
+      try {
+        showTx("pending", "Transferring ticket...");
+        if (mode === "web2") {
+          const toUserId = parseInt(document.getElementById(`transfer-to-${ticketId}`).value);
+          const res = await web2Fetch(`/api/tickets/${ticketId}/transfer`, { method: "POST", body: JSON.stringify({ user_id: web2UserId, to_user_id: toUserId }) });
+          if (res.error) throw new Error(res.error);
+          showTx("success", res.message);
+        } else {
+          const to = document.getElementById(`transfer-to-${ticketId}`).value;
+          if (!to) { showTx("error", "Enter a recipient address."); return; }
+          const tx = await contract.transferTicket(ticketId, to); await tx.wait(); showTx("success", "Ticket transferred!");
+        }
+        await loadMyTickets();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function listResale(ticketId) {
+      try {
+        const priceInput = document.getElementById(`resale-price-${ticketId}`).value;
+        if (!priceInput) { showTx("error", "Enter a resale price."); return; }
+        showTx("pending", "Listing for resale...");
+        if (mode === "web2") {
+          const res = await web2Fetch(`/api/tickets/${ticketId}/list-resale`, { method: "POST", body: JSON.stringify({ user_id: web2UserId, price: parseFloat(priceInput) }) });
+          if (res.error) throw new Error(res.error);
+          showTx("success", res.message);
+        } else { const tx = await contract.listForResale(ticketId, ethers.parseEther(priceInput)); await tx.wait(); showTx("success", "Ticket listed for resale!"); }
+        await loadMyTickets();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function cancelResale(ticketId) {
+      try {
+        showTx("pending", "Cancelling resale...");
+        if (mode === "web2") {
+          const res = await web2Fetch(`/api/tickets/${ticketId}/cancel-resale`, { method: "POST", body: JSON.stringify({ user_id: web2UserId }) });
+          if (res.error) throw new Error(res.error);
+          showTx("success", res.message);
+        } else { const tx = await contract.cancelResale(ticketId); await tx.wait(); showTx("success", "Resale cancelled!"); }
+        await loadMyTickets();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function buyResale(ticketId, priceWei) {
+      try {
+        showTx("pending", "Buying resale ticket...");
+        if (mode === "web2") {
+          const res = await web2Fetch(`/api/tickets/${ticketId}/buy-resale`, { method: "POST", body: JSON.stringify({ user_id: web2UserId }) });
+          if (res.error) throw new Error(res.error);
+          showTx("success", res.message);
+        } else { const tx = await contract.buyResaleTicket(ticketId, { value: priceWei }); await tx.wait(); showTx("success", "Resale ticket purchased!"); }
+        await loadMarketplace();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function createEvent() {
+      try {
+        const name = document.getElementById("newEventName").value;
+        const priceInput = document.getElementById("newEventPrice").value;
+        const max = document.getElementById("newEventMax").value;
+        if (!name || !priceInput || !max) { showTx("error", "Fill in all fields."); return; }
+        showTx("pending", "Creating event...");
+        if (mode === "web2") {
+          const res = await web2Fetch("/api/events", { method: "POST", body: JSON.stringify({ user_id: web2UserId, name, price: parseFloat(priceInput), max_tickets: parseInt(max) }) });
+          if (res.error) throw new Error(res.error);
+          showTx("success", res.message);
+        } else { const tx = await contract.createEvent(name, ethers.parseEther(priceInput), max); await tx.wait(); showTx("success", "Event created!"); }
+        document.getElementById("newEventName").value = "";
+        document.getElementById("newEventPrice").value = "";
+        document.getElementById("newEventMax").value = "";
+        await loadEvents();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    function showTx(type, msg) {
+      const el = document.getElementById("txStatus");
+      el.className = type;
+      el.textContent = msg;
+      if (type !== "pending") setTimeout(() => { el.style.display = "none"; el.className = ""; }, 5000);
+    }
+
+    switchMode("web2");
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", () => { if (mode === "web3") location.reload(); });
+      window.ethereum.on("chainChanged", () => { if (mode === "web3") location.reload(); });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vending Machine dApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design Tokens ───────────────────────────────────────── */
+    :root {
+      --color-primary: #F59E0B;
+      --color-on-primary: #0F172A;
+      --color-secondary: #FBBF24;
+      --color-accent: #8B5CF6;
+      --color-bg: #0F172A;
+      --color-surface: #1E293B;
+      --color-surface-hover: #273548;
+      --color-fg: #F8FAFC;
+      --color-muted: #94A3B8;
+      --color-border: #334155;
+      --color-destructive: #EF4444;
+      --color-success: #22C55E;
+      --font-heading: 'Orbitron', sans-serif;
+      --font-body: 'Exo 2', sans-serif;
+      --radius: 12px;
+      --transition: 200ms ease;
+    }
+
+    /* ── Reset & Base ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--color-accent); color: #fff; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+    /* ── Header ──────────────────────────────────────────────── */
+    header {
+      background: var(--color-surface);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--color-border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 0.04em;
+    }
+    .header-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    #walletInfo { font-size: 0.85rem; color: var(--color-muted); font-weight: 500; }
+    #connectBtn {
+      padding: 10px 28px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: var(--color-on-primary);
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    #connectBtn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3); }
+    #connectBtn:active { transform: translateY(0); }
+
+    /* ── Container ───────────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+
+    /* ── Section Title ───────────────────────────────────────── */
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Product Grid ────────────────────────────────────────── */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+    .product-card {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1px solid var(--color-border);
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    .product-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.08);
+      transform: translateY(-2px);
+    }
+    .product-card h3 {
+      font-family: var(--font-heading);
+      color: var(--color-fg);
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: 0.03em;
+    }
+    .product-card .info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .product-card .info span:first-child { color: var(--color-muted); font-weight: 400; }
+    .product-card .info span:last-child { font-weight: 600; }
+    .product-card .actions { margin-top: 20px; display: flex; gap: 12px; align-items: center; }
+    .product-card input[type="number"] {
+      width: 64px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      text-align: center;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: border-color var(--transition);
+    }
+    .product-card input[type="number"]:focus { border-color: var(--color-primary); }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .buy-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--color-accent), #7C3AED);
+      color: #fff;
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    }
+    .buy-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35); }
+    .buy-btn:active { transform: translateY(0); }
+    .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .stock-zero { color: var(--color-destructive); font-weight: 700; }
+
+    /* ── Admin Panel ─────────────────────────────────────────── */
+    .admin-panel {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1px solid var(--color-border);
+      margin-bottom: 48px;
+    }
+    .admin-panel h3 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--color-secondary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .admin-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .admin-row input, .admin-row select {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      transition: border-color var(--transition);
+    }
+    .admin-row input:focus, .admin-row select:focus { border-color: var(--color-primary); }
+    .admin-btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .admin-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25); }
+    .admin-btn:active { transform: translateY(0); }
+    .admin-btn.destructive { background: var(--color-destructive); color: #fff; }
+    .admin-btn.destructive:hover { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3); }
+
+    /* ── Ownership Table ─────────────────────────────────────── */
+    .ownership {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1px solid var(--color-border);
+    }
+    .ownership table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .ownership th, .ownership td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.9rem;
+    }
+    .ownership th {
+      font-family: var(--font-heading);
+      color: var(--color-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .ownership tr:last-child td { border-bottom: none; }
+    .ownership tr:hover td { background: var(--color-surface-hover); }
+
+    /* ── Toast ────────────────────────────────────────────────── */
+    #txStatus {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 16px 28px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+      z-index: 100;
+      max-width: 420px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      animation: slideIn 250ms ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    #txStatus.success { display: block; background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+    #txStatus.error   { display: block; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    #txStatus.pending  { display: block; background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      header { padding: 14px 16px; }
+      header h1 { font-size: 1.1rem; }
+      .container { padding: 20px 16px; }
+      .products { grid-template-columns: 1fr; }
+      .admin-row { flex-direction: column; align-items: stretch; }
+      .admin-row input, .admin-row select { width: 100%; }
+    }
+
+    /* ── Reduced Motion ──────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vending Machine dApp</h1>
+    <div class="header-right">
+      <span id="walletInfo">Not connected</span>
+      <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2 class="section-title">Products</h2>
+    <div id="productsGrid" class="products">
+      <p style="color:var(--color-muted);">Connect your wallet to load products.</p>
+    </div>
+
+    <div id="adminSection" class="admin-panel" style="display:none;">
+      <h3>Admin Panel</h3>
+      <div class="admin-row">
+        <select id="restockProduct"></select>
+        <input type="number" id="restockQty" min="1" value="10" placeholder="Qty" />
+        <button class="admin-btn" onclick="restockProduct()">Restock</button>
+      </div>
+      <div class="admin-row">
+        <select id="priceProduct"></select>
+        <input type="text" id="newPrice" placeholder="New price (ETH)" />
+        <button class="admin-btn" onclick="updateProductPrice()">Update Price</button>
+      </div>
+      <div class="admin-row">
+        <input type="text" id="newName" placeholder="Product name" />
+        <input type="text" id="newProductPrice" placeholder="Price (ETH)" />
+        <input type="number" id="newStock" min="0" value="10" placeholder="Stock" />
+        <button class="admin-btn" onclick="addNewProduct()">Add Product</button>
+      </div>
+      <div class="admin-row">
+        <button class="admin-btn destructive" onclick="withdrawFunds()">Withdraw Funds</button>
+      </div>
+    </div>
+
+    <div class="ownership">
+      <h2 class="section-title" style="border:none; padding:0; margin-bottom:4px;">My Purchased Items</h2>
+      <table>
+        <thead><tr><th>Purchase ID</th><th>Product</th><th>Purchased At</th></tr></thead>
+        <tbody id="ownedItems"><tr><td colspan="3" style="color:var(--color-muted);">No purchases yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="txStatus"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+  <script>
+    const CONTRACT_ABI = [
+      "function owner() view returns (address)",
+      "function productCount() view returns (uint256)",
+      "function purchaseCount() view returns (uint256)",
+      "function getProduct(uint256 productId) view returns (string name, uint256 price, uint256 stock)",
+      "function getPurchasesByBuyer(address buyer) view returns (uint256[])",
+      "function purchases(uint256) view returns (uint256 productId, address buyer, uint256 timestamp)",
+      "function purchase(uint256 productId, uint256 quantity) payable",
+      "function restock(uint256 productId, uint256 quantity)",
+      "function updatePrice(uint256 productId, uint256 newPrice)",
+      "function addProduct(string name, uint256 price, uint256 initialStock)",
+      "function withdrawFunds()",
+      "event ItemPurchased(uint256 indexed purchaseId, uint256 indexed productId, address indexed buyer, uint256 quantity, uint256 totalPaid)",
+      "event ProductRestocked(uint256 indexed productId, uint256 addedQuantity, uint256 newStock)"
+    ];
+
+    let CONTRACT_ADDRESS = localStorage.getItem("vm_contract_address") || "";
+    let provider, signer, contract, currentAccount, isOwner = false;
+
+    async function connectWallet() {
+      if (!window.ethereum) { alert("Please install MetaMask to use this dApp."); return; }
+      try {
+        provider = new ethers.BrowserProvider(window.ethereum);
+        const accounts = await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        currentAccount = accounts[0];
+        document.getElementById("walletInfo").textContent = currentAccount.slice(0, 6) + "..." + currentAccount.slice(-4);
+        document.getElementById("connectBtn").textContent = "Connected";
+
+        if (!CONTRACT_ADDRESS) {
+          CONTRACT_ADDRESS = prompt("Enter the deployed VendingMachine contract address:");
+          if (CONTRACT_ADDRESS) localStorage.setItem("vm_contract_address", CONTRACT_ADDRESS);
+        }
+        if (!CONTRACT_ADDRESS) return;
+
+        contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+        const ownerAddr = await contract.owner();
+        isOwner = ownerAddr.toLowerCase() === currentAccount.toLowerCase();
+        if (isOwner) document.getElementById("adminSection").style.display = "block";
+
+        await loadProducts();
+        await loadOwnership();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function loadProducts() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = "";
+      const count = Number(await contract.productCount());
+      const restockSel = document.getElementById("restockProduct");
+      const priceSel = document.getElementById("priceProduct");
+      restockSel.innerHTML = "";
+      priceSel.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const [name, price, stock] = await contract.getProduct(i);
+        const priceEth = ethers.formatEther(price);
+        const stockNum = Number(stock);
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <h3>${name}</h3>
+          <div class="info"><span>Price</span><span>${priceEth} ETH</span></div>
+          <div class="info"><span>Stock</span><span class="${stockNum === 0 ? 'stock-zero' : ''}">${stockNum === 0 ? 'OUT OF STOCK' : stockNum + ' available'}</span></div>
+          <div class="actions">
+            <input type="number" id="qty-${i}" min="1" max="${stockNum}" value="1" ${stockNum === 0 ? 'disabled' : ''} />
+            <button class="buy-btn" onclick="buyProduct(${i}, ${price})" ${stockNum === 0 ? 'disabled' : ''}>Purchase</button>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        const opt1 = document.createElement("option");
+        opt1.value = i; opt1.textContent = name;
+        restockSel.appendChild(opt1);
+        priceSel.appendChild(opt1.cloneNode(true));
+      }
+    }
+
+    async function loadOwnership() {
+      const tbody = document.getElementById("ownedItems");
+      const ids = await contract.getPurchasesByBuyer(currentAccount);
+      if (ids.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--color-muted);">No purchases yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = "";
+      for (const id of ids) {
+        const p = await contract.purchases(id);
+        const [name] = await contract.getProduct(p.productId);
+        const date = new Date(Number(p.timestamp) * 1000).toLocaleString();
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>#${id}</td><td>${name}</td><td>${date}</td>`;
+        tbody.appendChild(row);
+      }
+    }
+
+    async function buyProduct(productId, priceWei) {
+      try {
+        const qty = Number(document.getElementById(`qty-${productId}`).value);
+        if (qty < 1) { showTx("error", "Quantity must be at least 1"); return; }
+        const totalCost = BigInt(priceWei) * BigInt(qty);
+        showTx("pending", "Transaction pending...");
+        const tx = await contract.purchase(productId, qty, { value: totalCost });
+        await tx.wait();
+        showTx("success", `Purchased ${qty} item(s) successfully!`);
+        await loadProducts();
+        await loadOwnership();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function restockProduct() {
+      try {
+        const id = document.getElementById("restockProduct").value;
+        const qty = Number(document.getElementById("restockQty").value);
+        showTx("pending", "Restocking...");
+        const tx = await contract.restock(id, qty);
+        await tx.wait();
+        showTx("success", "Restocked successfully!");
+        await loadProducts();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function updateProductPrice() {
+      try {
+        const id = document.getElementById("priceProduct").value;
+        const eth = document.getElementById("newPrice").value;
+        const priceWei = ethers.parseEther(eth);
+        showTx("pending", "Updating price...");
+        const tx = await contract.updatePrice(id, priceWei);
+        await tx.wait();
+        showTx("success", "Price updated!");
+        await loadProducts();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function addNewProduct() {
+      try {
+        const name = document.getElementById("newName").value;
+        const price = ethers.parseEther(document.getElementById("newProductPrice").value);
+        const stock = Number(document.getElementById("newStock").value);
+        showTx("pending", "Adding product...");
+        const tx = await contract.addProduct(name, price, stock);
+        await tx.wait();
+        showTx("success", "Product added!");
+        await loadProducts();
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    async function withdrawFunds() {
+      try {
+        showTx("pending", "Withdrawing funds...");
+        const tx = await contract.withdrawFunds();
+        await tx.wait();
+        showTx("success", "Funds withdrawn!");
+      } catch (err) { showTx("error", err.reason || err.message); }
+    }
+
+    function showTx(type, msg) {
+      const el = document.getElementById("txStatus");
+      el.className = type;
+      el.textContent = msg;
+      if (type !== "pending") setTimeout(() => { el.style.display = "none"; el.className = ""; }, 5000);
+    }
+
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", () => location.reload());
+      window.ethereum.on("chainChanged", () => location.reload());
+    }
+  </script>
+</body>
+</html>
